@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>StardewHoldem</AssemblyName>
+    <ModFolderName>StardewHoldem</ModFolderName>
+    <EnableModDeploy>false</EnableModDeploy>
+    <EnableHarmony>true</EnableHarmony>
+    <EnableModZip>true</EnableModZip>
+    <BundleExtraAssemblies>ThirdParty</BundleExtraAssemblies>
+    <GamePath Condition="'$(GamePath)'=='' and Exists('G:\SteamLibrary\steamapps\common\Stardew Valley\StardewModdingAPI.dll')">G:\SteamLibrary\steamapps\common\Stardew Valley</GamePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+    <ProjectReference Include="../StardewHoldem.Core/StardewHoldem.Core.csproj" />
+    <None Update="manifest.json;assets/**/*;i18n/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

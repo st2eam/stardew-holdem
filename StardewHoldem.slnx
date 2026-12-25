@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/StardewHoldem.Core/StardewHoldem.Core.csproj" />
+  <Project Path="src/StardewHoldem.Mod/StardewHoldem.Mod.csproj" />
+  <Project Path="tests/StardewHoldem.Tests/StardewHoldem.Tests.csproj" />
+</Solution>
