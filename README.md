@@ -2,7 +2,7 @@
 
 # Stardew Hold'em
 
-**English** · [简体中文](README.zh-CN.md) · [Download v1.0.0](https://github.com/st2eam/stardew-holdem/releases/download/v1.0.0/StardewHoldem-1.0.0.zip) · [Release notes](https://github.com/st2eam/stardew-holdem/releases/tag/v1.0.0)
+**English** · [简体中文](README.zh-CN.md) · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [Download v1.0.0](https://github.com/st2eam/stardew-holdem/releases/download/v1.0.0/StardewHoldem-1.0.0.zip) · [Release notes](https://github.com/st2eam/stardew-holdem/releases/tag/v1.0.0)
 
 Play no-limit Texas Hold'em with villagers and friends at the Stardrop Saloon. The poker table replaces the pool table. It seats **2 to 6 players**, including villagers.
 

@@ -2,7 +2,7 @@
 
 # Stardew Hold'em · 星露谷德州扑克
 
-[English](README.md) · **简体中文** · [下载 v1.0.0 安装包](https://github.com/st2eam/stardew-holdem/releases/download/v1.0.0/StardewHoldem-1.0.0.zip) · [发布说明](https://github.com/st2eam/stardew-holdem/releases/tag/v1.0.0)
+[English](README.md) · **简体中文** · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [下载 v1.0.0 安装包](https://github.com/st2eam/stardew-holdem/releases/download/v1.0.0/StardewHoldem-1.0.0.zip) · [发布说明](https://github.com/st2eam/stardew-holdem/releases/tag/v1.0.0)
 
 星之果实餐吧的台球桌换成了德州扑克牌桌。你可以和村民、好友一起玩无限注德州扑克。每桌可坐 **2～6 人**，每位村民占一个座位。
 
