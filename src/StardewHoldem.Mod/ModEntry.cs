@@ -13,8 +13,11 @@ public sealed class Settings
     public int BuyIn { get; set; } = 1000;
     public bool ReduceMotion { get; set; }
     public bool Sound { get; set; } = true;
+    public bool FreezeTime { get; set; }
     public bool ReplaceTable { get; set; } = true;
 }
+
+internal enum TableOption { Sound, ReduceMotion, FreezeTime }
 
 // Optional Generic Mod Config Menu integration.
 public interface IConfigMenu
@@ -71,6 +74,7 @@ public sealed class ModEntry : Mod
     private string RemarkText(TableView view, TableRemark line)
     {
         var translation = Helper.Translation.Get(line.Key);
+        if (view.Farewell && !translation.HasValue()) return T("bye.Busy.short1");
         return translation.HasValue() ? translation.ToString() :
             T("bubble."+(view.Plays.LastOrDefault(p=>view.Players[p.Index].Id==line.Speaker)?.Move ?? Move.Check));
     }
@@ -78,7 +82,8 @@ public sealed class ModEntry : Mod
     private readonly PerScreen<double> elapsed = new(() => 0);
     private readonly PerScreen<double> clock = new(() => 0);
     private readonly PerScreen<double> received = new(() => 0);
-    internal int Remaining(TableView v) => Math.Max(1,(int)Math.Ceiling(v.Seconds-(clock.Value-received.Value)));
+    internal double SecondsLeft(TableView v) => Math.Max(0,v.Seconds-(clock.Value-received.Value));
+    internal int Remaining(TableView v) => Math.Max(1,(int)Math.Ceiling(SecondsLeft(v)));
     private double accumulator;
     private int sent = -1;
     private string[] villagers = Array.Empty<string>();
@@ -86,10 +91,16 @@ public sealed class ModEntry : Mod
     internal Texture2D Suits { get; private set; } = null!;
     internal bool Sound => config.Sound;
     internal bool ReduceMotion => config.ReduceMotion;
-    internal void ToggleOption(bool sound)
+    internal bool FreezeTime => TableClock.CanFreeze && config.FreezeTime;
+    internal void ToggleOption(TableOption option)
     {
-        if (sound) config.Sound = !config.Sound;
-        else config.ReduceMotion = !config.ReduceMotion;
+        switch (option)
+        {
+            case TableOption.Sound: config.Sound = !config.Sound; break;
+            case TableOption.ReduceMotion: config.ReduceMotion = !config.ReduceMotion; break;
+            case TableOption.FreezeTime when TableClock.CanFreeze: config.FreezeTime = !config.FreezeTime; break;
+            default: return;
+        }
         Helper.WriteConfig(config);
     }
     internal TableView? State => screen.Value;
@@ -166,6 +177,8 @@ public sealed class ModEntry : Mod
         menu.AddBoolOption(ModManifest, () => config.ReplaceTable, v => config.ReplaceTable = v, () => T("enable"));
         menu.AddBoolOption(ModManifest, () => config.Sound, v => config.Sound = v, () => T("sound"));
         menu.AddBoolOption(ModManifest, () => config.ReduceMotion, v => config.ReduceMotion = v, () => T("reduce"));
+        menu.AddBoolOption(ModManifest, () => config.FreezeTime, v => config.FreezeTime = v,
+            () => T("freezeTime"), () => T("freezeTimeHint"));
         menu.AddNumberOption(ModManifest, () => config.BuyIn, v => config.BuyIn = Chips.Normalize(v), () => T("buy"), min:Chips.BuyStep, max:Chips.MaxBuy, interval:Chips.BuyStep);
     }
 
@@ -288,7 +301,7 @@ public sealed class ModEntry : Mod
             return;
         }
         if (!initialized) return;
-        TableClock.Tick(Game1.currentGameTime);
+        TableClock.Tick(Game1.currentGameTime, config.FreezeTime);
         var room = Game1.getLocationFromName("Saloon");
         if (room == null || !Saloon.HasTable(room) || room.currentEvent != null) return;
         if (!Context.IsMultiplayer && (Game1.eventUp || (Game1.activeClickableMenu != null && Game1.activeClickableMenu is not TableMenu))) return;
@@ -303,14 +316,17 @@ public sealed class ModEntry : Mod
             }
             invitations.RetryReturns();
             villagers = invitations.Current(room);
-            saloon.Position(room, Game1.timeOfDay < 2500 ? table.Seats : Array.Empty<Seat>());
+            saloon.Position(room, table.Seats);
         }
         accumulator += dt;
-        if (accumulator >= (quiet ? 1 : .08))
+        if (table.InFarewell || accumulator >= (quiet ? 1 : .08))
         {
             int recoveries = table.Recoveries;
+            bool wasFarewell = table.InFarewell;
+            if (wasFarewell && !second) villagers = invitations.Current(room);
             table.Tick(accumulator,villagers,Game1.timeOfDay < 2500,quiet);
             if (invitations.RoomChanged) villagers = invitations.Current(room);
+            if (wasFarewell && !table.InFarewell) saloon.Position(room,table.Seats);
             if (table.Recoveries != recoveries)
                 Monitor.Log($"NPC used fallback in hand #{table.HandNumber} after an unavailable or invalid decision.",LogLevel.Warn);
             accumulator = 0;

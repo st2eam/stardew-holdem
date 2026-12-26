@@ -169,12 +169,19 @@ internal sealed class VillagerInvitationService : ITableGuests
         return Arrival.Unavailable;
     }
 
+    private static bool ScheduleChanged(Visit visit) =>
+        visit.ScheduleKey != visit.Npc.ScheduleKey ||
+        visit.Npc.Schedule?.Keys.Any(k => k > visit.Start && k <= Game1.timeOfDay) == true;
+
+    public bool HasScheduleChange(string name) =>
+        (visits.TryGetValue(name,out var visit) && ScheduleChanged(visit)) ||
+        (Game1.getCharacterFromName(name) is { } npc && Saloon.LeavingSoon(npc));
+
     internal string[] Current(GameLocation room)
     {
         RoomChanged = false;
         return saloon.Villagers(room).Where(name => !returning.Contains(name) &&
-            (!visits.TryGetValue(name,out var v) || (v.ScheduleKey == v.Npc.ScheduleKey &&
-            v.Npc.Schedule?.Keys.Any(k => k > v.Start && k <= Game1.timeOfDay) != true))).ToArray();
+            (!visits.TryGetValue(name,out var v) || !ScheduleChanged(v))).ToArray();
     }
 
     private sealed class Walk

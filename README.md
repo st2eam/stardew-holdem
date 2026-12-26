@@ -2,7 +2,7 @@
 
 # Stardew Hold'em
 
-**English** · [简体中文](README.zh-CN.md) · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [Download v1.0.0](https://github.com/st2eam/stardew-holdem/releases/download/v1.0.0/StardewHoldem-1.0.0.zip) · [Release notes](https://github.com/st2eam/stardew-holdem/releases/tag/v1.0.0)
+**English** · [简体中文](README.zh-CN.md) · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [Download v1.1.0](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.0/StardewHoldem-1.1.0.zip) · [Release notes](https://github.com/st2eam/stardew-holdem/releases/tag/v1.1.0)
 
 Play no-limit Texas Hold'em with villagers and friends at the Stardrop Saloon. The poker table replaces the pool table. It seats **2 to 6 players**, including villagers.
 
@@ -14,15 +14,23 @@ Two villagers can start a game while you are away. Watch a hand for free or join
 | --- | --- |
 | ![Villagers at the poker table beside the arcade machines](docs/images/saloon.png) | ![Six seats, five community cards and a decision to call or fold](docs/images/river.png) |
 
+## What's new in 1.1.0
+
+- **Freeze game time in single-player.** Open **Settings → Freeze game time** at the table or use Generic Mod Config Menu. A pause icon appears next to the clock. Time resumes when you close the table or turn the option off. The setting is off by default and saves automatically. Online and split-screen games keep their shared clock.
+- **Villagers say goodbye.** After the six-second result, departing villagers take turns explaining why they're leaving. They share up to 2.5 seconds before seats change. You can see the bubbles in the saloon too. If everyone stays, the next hand starts on the usual schedule.
+- **“I wanna see those cards!”** You might hear this when a villager calls on the river or calls to reach showdown. The usual rules for showing cards still apply.
+
 ## Install
 
 Use **Stardew Valley 1.6.15** on PC and [SMAPI](https://www.nexusmods.com/stardewvalley/mods/2400) **4.5.2 or later**. For online play, the host and each player must install the same version of Stardew Hold'em.
 
 1. Close the game.
-2. Download [`StardewHoldem-1.0.0.zip`](https://github.com/st2eam/stardew-holdem/releases/download/v1.0.0/StardewHoldem-1.0.0.zip) from the release assets.
+2. Download [`StardewHoldem-1.1.0.zip`](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.0/StardewHoldem-1.1.0.zip) from the release assets.
 3. Extract the `StardewHoldem` folder into the game's `Mods` folder.
 4. Check that `Mods/StardewHoldem/manifest.json` exists.
 5. Start the game with SMAPI.
+
+**Upgrading from 1.0.0?** Extract the new files over the existing mod folder and keep your `config.json`. Everyone playing online should update together.
 
 You can use Generic Mod Config Menu to change the table settings. Stardew Hold'em also works with Stardew Valley Expanded 1.15.11. Both are optional.
 
@@ -36,7 +44,7 @@ You can use Generic Mod Config Menu to change the table settings. Stardew Hold'e
 
 If the table is empty, the host can select **Invite villagers**. This works even when the host watches. Invite one available villager to play with you. Invite two to watch them play.
 
-**The game clock keeps running.** You have 30 seconds to act. If you run out of time, the game checks for you when possible. Otherwise, it folds your hand. At 1 AM, invitations close. No new hands start after that time.
+**You have 30 seconds to act, even when the game clock is frozen.** If you run out of time, the game checks for you when possible. Otherwise, it folds your hand. At 1 AM, invitations close. No new hands start after that time.
 
 ## Gold and chips
 

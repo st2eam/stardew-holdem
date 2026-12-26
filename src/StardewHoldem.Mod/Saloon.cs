@@ -172,7 +172,9 @@ internal sealed class Saloon
             }
             if (seated.Contains(n.Name) && !LeavingSoon(n) && n.temporaryController == null && n.TilePoint != trip.Goal)
                 SeatVillager(room,n,trip);
-            if (!seated.Contains(n.Name) || LeavingSoon(n))
+            // Hold the physical seat through the goodbye. Busy above still yields
+            // immediately if the game takes control for a schedule or event.
+            if (!seated.Contains(n.Name))
             {
                 if (n.temporaryController == trip.Route) n.temporaryController = null;
                 trip.Returning = true;

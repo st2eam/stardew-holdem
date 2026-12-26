@@ -51,7 +51,11 @@ try {
     if($proc.ExitCode -ne 0 -or $details -notmatch 'Done' -or $details -notmatch 'Actual room action: st2eam.StardewHoldem_Play' -or
         $details -notmatch 'Sam Fri pool action: False' -or $details -notmatch 'Showdown after' -or
         $details -notmatch 'Arrived at goal: ([1-5])/\1') {throw 'Integration probe failed.'}
-    foreach ($image in @('preview.png','showdown.png','history.png','compact.png','compact-history.png','allin.png','payouts.png','deal.png','review.png','settings.png','invitations.png','compact-invitations.png')) {
+    $saved = Get-Content -LiteralPath "$mods/StardewHoldem/config.json" -Raw | ConvertFrom-Json
+    if ($saved.FreezeTime -ne $true -or $saved.Sound -ne $true -or $saved.ReduceMotion -ne $false) {
+        throw 'Freeze time must persist without changing the other settings.'
+    }
+    foreach ($image in @('preview.png','showdown.png','history.png','compact.png','compact-history.png','allin.png','payouts.png','deal.png','review.png','settings.png','frozen-settings.png','frozen.png','farewell.png','compact-farewell-1.png','invitations.png','compact-invitations.png')) {
         Copy-Item -LiteralPath "$test/$image" -Destination 'artifacts' -Force
     }
     "PASS isolated SMAPI $test"

@@ -76,6 +76,23 @@ internal sealed class WalletTests : IChipWallet
         Check(Buy(guest,b,1000),"before closing");
         t.Tick(1,empty); t.Tick(1,empty,false);
         Check(!t.Locked && a.balance+b.balance==7499,"closing");
+
+        t=new PokerTable(1000,106);
+        string[] villagers={"Sam","Pam","Harvey","Lewis","Gus","Shane"};
+        t.Tick(1,villagers);
+        while(t.IsPlaying)
+        {
+            v=t.View("");
+            Check(t.Play(v.Players[v.Actor].Id,v.Hand,v.Plays.Length,Move.Fold),"bot fold");
+        }
+        int credits=a.credits;
+        Check(Buy(host,a,1000),"paid waiter");
+        t.Tick(6,villagers);
+        Check(t.InFarewell && a.balance==prev-1000 && a.credits==credits,"hold receipt until transition");
+        t.Leave(host);
+        t.Tick(.1,villagers);
+        t.Close();
+        Check(a.balance==prev && a.credits==credits+1,"cancellation during farewell refunded once");
         Console.WriteLine("PASS gold purchases, shared and separate wallets, stale messages, refunds, cash-out and day end");
     }
 }

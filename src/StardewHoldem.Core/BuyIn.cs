@@ -48,6 +48,7 @@ public sealed partial class PokerTable
     public void Close()
     {
         CancelDecision();
+        EndFarewell();
         talk.Clear();
         foreach (var p in pending) Redeem(p.Id);
         for (int i = 0; i < seats.Count; i++)

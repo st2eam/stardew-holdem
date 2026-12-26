@@ -98,7 +98,7 @@ internal sealed partial class TableMenu
         cancelling=false;
         if(mine!=v.Actor || v.Players[mine].Leaving)
         {
-            string label = v.Players[mine].Leaving ? T("leave") : v.Phase switch
+            string label = v.Farewell ? T("farewell") : v.Players[mine].Leaving ? T("leave") : v.Phase switch
             {
                 Street.Waiting => T("awaiting"),
                 Street.Result when Game1.timeOfDay>=2500 => T("closed"),

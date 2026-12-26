@@ -102,6 +102,8 @@ wait.Tick(1,new[]{"Sam"});
 Check(!wait.IsPlaying && wait.Seats.Count==1, "no virtual challenger");
 for(int i=0; i<7; i++) wait.Join($"p:{i}", $"Guest{i}");
 wait.Tick(1,villagers);
+Check(wait.InFarewell && wait.Seats.Count==1,"wait for the last villager to give up the seat");
+wait.Tick(2.5,villagers);
 Check(wait.View("p:6").Queue==1 && wait.Seats.All(s=>!s.Bot), "human priority");
 var snap=wait.View("");
 var actor=snap.Players[snap.Actor].Id;
@@ -211,7 +213,7 @@ Check(StardewHoldem.SpeechLines.Wrap(Read("ja")["talk.d4b"],8,s=>s.Length)
     .SequenceEqual(new[]{"外れたけど、","ストレートが来た。"}),"Japanese phrase break");
 Check(StardewHoldem.SpeechLines.Wrap("Sérieux ?",4,s=>s.Length).Length==1,"French punctuation");
 Check(StardewHoldem.SpeechLines.Wrap("Preisschild",5,s=>s.Length).Length==1,"unbroken compound");
-Console.WriteLine("PASS 9 locales x 92 speech lines, wide and narrow, punctuation and phrase breaks");
+Console.WriteLine($"PASS 9 locales x {TalkTests.Keys().Distinct().Count()} speech lines, wide and narrow, punctuation and phrase breaks");
 Reference.Run();
 
 // Differential oracle: the simulation evaluator must agree with independent seven-choose-five settlement.

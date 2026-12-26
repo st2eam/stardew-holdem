@@ -4,6 +4,8 @@ using System.Text.Json;
 internal sealed class InvitationTests : ITableGuests
 {
     private readonly HashSet<string> present = new();
+    private readonly HashSet<string> scheduled = new();
+    public bool HasScheduleChange(string name) => scheduled.Contains(name);
     private readonly List<string> returned = new(), declined = new();
     private readonly PokerTable table;
     private int arrivals, walkers;
@@ -27,7 +29,7 @@ internal sealed class InvitationTests : ITableGuests
     }
     public void Declined(string name, bool full) => declined.Add(name);
 
-    private void Tick(bool open=true) => table.Tick(8,present.ToArray(),open);
+    private void Tick(bool open=true) => table.Tick(8.5,present.ToArray(),open);
     private static void Check(bool ok, string message)
     {
         if (!ok) throw new Exception("Invitations: "+message);
@@ -46,6 +48,7 @@ internal sealed class InvitationTests : ITableGuests
 
     public static void Run()
     {
+        Farewells();
         var host=new InvitationTests();
         var t=host.table;
         t.Join("p:1","Host");
@@ -120,5 +123,100 @@ internal sealed class InvitationTests : ITableGuests
         Check(bust.returned.Count==1 && t.IsBusted(bust.returned[0]) && !t.Invite(bust.returned[0]),
             "no rebuy");
         Console.WriteLine("PASS invitations, turn safety, capacity, priorities, eligibility, visitors, closing and busts");
+    }
+
+    private static void Farewells()
+    {
+        string[] names={"Sam","Sebastian","Abigail","Shane","Pam","Harvey"};
+        for (int count=1;count<=6;count++)
+        {
+            var game=new InvitationTests();
+            var t=game.table;
+            if (count==1) t.Join("p:1","Host");
+            foreach (var n in names.Take(count)) Check(t.Invite(n),"setup farewell");
+            game.Tick();
+            game.Finish();
+            var original=t.View("");
+            void Advance(double dt) => t.Tick(dt,game.present,false);
+            Advance(5.99);
+            Check(!t.InFarewell && game.returned.Count==0,"six seconds reserved for result");
+            Advance(.01);
+            var keys=new HashSet<string>();
+            for(int i=0;i<count;i++)
+            {
+                var v=t.View("");
+                var line=v.Remark!;
+                Check(v.Farewell && v.Phase==Street.Result && line.Speaker=="n:"+names[i] &&
+                    line.Key.StartsWith("bye.Closing.") && keys.Add(line.Key),"closing, original order, distinct lines");
+                Check(Math.Abs(line.Seconds-2.5/count)<1e-8 && Math.Abs(v.Seconds-2.5*(count-i)/count)<1e-8,
+                    "shared deadline");
+                Check(original.Players.Select(p=>(p.Id,p.Net,p.Stack)).SequenceEqual(v.Players.Select(p=>(p.Id,p.Net,p.Stack))) &&
+                    game.returned.Count==0 && v.Hand==original.Hand && v.Actor==-1,"keep original seats and payouts");
+                var client=JsonSerializer.Deserialize<TableView>(JsonSerializer.Serialize(t.View("p:2")))!;
+                Check(client.Farewell && client.Remark==line && client.Players.All(p=>p.Hole.Length==0),"public line only");
+                Advance(2.5/count);
+            }
+            Check(!t.InFarewell && t.Seats.Count==0 && game.returned.Count==count && t.View("").Remark==null,
+                "all guests released together at 8.5s");
+        }
+
+        var mixed=new InvitationTests();
+        var table=mixed.table;
+        mixed.present.UnionWith(names);
+        mixed.Tick();
+        mixed.Finish();
+        var bots=table.Seats.ToArray();
+        bots[0].Stack=0;
+        mixed.scheduled.Add(bots[1].Name);
+        mixed.present.Remove(bots[1].Name);
+        mixed.present.Remove(bots[2].Name);
+        table.Tick(6,mixed.present);
+        foreach(var reason in new[]{"Bust","Schedule","Busy"})
+        {
+            Check(table.View("").Remark!.Key.StartsWith($"bye.{reason}."),"mixed reason "+reason);
+            table.Tick(2.5/3,mixed.present);
+        }
+        Check(table.IsBusted(bots[0].Name) && table.HandNumber==2 && table.Seats.Count==3,"commit after mixed departures");
+
+        var queue=new InvitationTests();
+        var q=queue.table;
+        queue.present.UnionWith(names);
+        queue.Tick();
+        queue.Finish();
+        q.Join("p:1","Next");
+        q.Tick(6,queue.present);
+        Check(q.View("").Remark is {Key:"bye.Seat.4",Speaker:"n:Shane"} && q.View("p:1").Queue==1,
+            "last seat, voice and queue retained");
+        q.Leave("p:1");
+        q.Tick(.1,queue.present);
+        Check(!q.InFarewell && q.IsPresent("n:Shane") && !q.Locked && q.HandNumber==2,"cancel saves seat");
+        queue.Finish();
+        q.Join("p:2","Next");
+        q.Tick(6,queue.present);
+        Check(q.View("").Remark!.Key!="bye.Seat.4","avoid repeating prior line");
+        q.Join("p:3","Later");
+        q.Tick(.2,queue.present);
+        q.Tick(1.2,queue.present);
+        Check(q.View("").Remark!.Speaker==q.Seats[4].Id,"new departure shares remaining time");
+        q.Tick(1.1,queue.present);
+        Check(q.Locked && q.HandNumber==3 && q.Seats.Count==6 && !q.InFarewell,"no extra delay");
+
+        var guests=new InvitationTests();
+        var g=guests.table;
+        g.Join("p:1","Host");
+        g.Invite("Sam");
+        guests.Tick();
+        guests.Finish();
+        g.Leave("p:1");
+        g.Tick(6.5,guests.present);
+        Check(g.View("").Remark is {Key:"bye.Return.1",Seconds:2} && guests.returned.Count==0,"visitor says goodbye");
+        g.Join("p:2","Replacement");
+        g.Tick(.1,guests.present);
+        Check(g.IsPresent("n:Sam") && guests.returned.Count==0 && !g.InFarewell,"human replacement keeps visitor");
+        guests.Finish();
+        g.Tick(6,guests.present,false);
+        g.Close(); g.Close();
+        Check(!g.InFarewell && g.View("").Remark==null && guests.returned.Count==1,"day end clears once");
+        Console.WriteLine("PASS six departure reasons, 1–6 speakers, exact deadline, cancellations, rejoin and forced cleanup");
     }
 }

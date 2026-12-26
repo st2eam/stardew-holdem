@@ -2,7 +2,7 @@
 
 # Stardew Hold'em · 星露谷德州扑克
 
-[English](README.md) · **简体中文** · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [下载 v1.0.0 安装包](https://github.com/st2eam/stardew-holdem/releases/download/v1.0.0/StardewHoldem-1.0.0.zip) · [发布说明](https://github.com/st2eam/stardew-holdem/releases/tag/v1.0.0)
+[English](README.md) · **简体中文** · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [下载 v1.1.0 安装包](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.0/StardewHoldem-1.1.0.zip) · [发布说明](https://github.com/st2eam/stardew-holdem/releases/tag/v1.1.0)
 
 星之果实餐吧的台球桌换成了德州扑克牌桌。你可以和村民、好友一起玩无限注德州扑克。每桌可坐 **2～6 人**，每位村民占一个座位。
 
@@ -14,15 +14,23 @@
 | --- | --- |
 | ![村民围在街机旁的牌桌前](docs/images/saloon.png) | ![六人牌局发完五张公共牌，玩家可以跟注或弃牌](docs/images/river.png) |
 
+## 1.1.0 新功能
+
+- **单人冻结游戏时间**。在牌桌右上角选择**设置 → 冻结游戏时间**，或在 Generic Mod Config Menu 中开启。时钟旁出现暂停标识后，打牌、旁观和查看牌谱时游戏时间都会停住。关闭开关或退出牌桌后恢复走时。开关默认关闭，选择会自动保存。联机和分屏仍使用同步时钟。
+- **村民离桌前会告别**。结算展示满 6 秒后，要走的村民会在原座位上依次说出原因。所有人合计最多用 2.5 秒。留在酒馆里也能看到告别气泡。无人离桌时，下一手照常开始。
+- **「我要验牌！」** 村民在河牌跟注或跟注后直接摊牌时，可能会说出这句新台词。亮牌规则保持不变。
+
 ## 安装
 
 适用于 PC 版《星露谷物语》**1.6.15**，需要 [SMAPI](https://www.nexusmods.com/stardewvalley/mods/2400) **4.5.2 或更高版本**。在线联机时，房主和每位玩家都要安装相同版本的 Stardew Hold'em。
 
 1. 关闭游戏。
-2. 下载发布页附件 [`StardewHoldem-1.0.0.zip`](https://github.com/st2eam/stardew-holdem/releases/download/v1.0.0/StardewHoldem-1.0.0.zip)。
+2. 下载发布页附件 [`StardewHoldem-1.1.0.zip`](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.0/StardewHoldem-1.1.0.zip)。
 3. 将压缩包里的 `StardewHoldem` 文件夹解压到游戏的 `Mods` 目录。
 4. 确认 `Mods/StardewHoldem/manifest.json` 存在。
 5. 通过 SMAPI 启动游戏。
+
+**从 1.0.0 升级**时，将新文件解压到原模组目录并保留 `config.json`。联机玩家请一起更新。
 
 Generic Mod Config Menu 和 Stardew Valley Expanded 均为可选模组。前者提供设置菜单，后者已在 1.15.11 版环境中测试。
 
@@ -36,7 +44,7 @@ Generic Mod Config Menu 和 Stardew Valley Expanded 均为可选模组。前者�
 
 **桌上没人？** 房主入座或旁观时都能打开**邀请村民**。邀请一名空闲村民就能和你单挑。只想旁观时，可以请两名村民来打牌。
 
-**游戏时间照常流逝。** 每次轮到你时有 30 秒行动时间。超时后，系统会自动过牌。如果不能过牌，系统会自动弃牌。凌晨 1 点起，房主不能再邀请村民。当前这手牌打完后，今晚的牌局就结束了。
+**每次轮到你时有 30 秒行动时间，冻结游戏时钟也不例外。** 超时后，系统会自动过牌。如果不能过牌，系统会自动弃牌。凌晨 1 点起，房主不能再邀请村民。当前这手牌打完后，今晚的牌局就结束了。
 
 ## 金币与筹码
 

@@ -1,7 +1,7 @@
 {
   "Name": "Stardew Hold'em",
   "Author": "st2eam",
-  "Version": "1.0.0",
+  "Version": "1.1.0",
   "Description": "One more hand before 2 AM. Play Texas Hold'em with villagers and friends at the Stardrop Saloon.",
   "UniqueID": "st2eam.StardewHoldem",
   "EntryDll": "StardewHoldem.dll",

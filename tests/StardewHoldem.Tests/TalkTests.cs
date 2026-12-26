@@ -10,7 +10,12 @@ internal static class TalkTests
 
     public static IEnumerable<string> Keys()
     {
-        foreach (var (letter,n) in new[]{("s",15),("p",15),("c",15),("x",8),("w",1)})
+        foreach (var reason in Enum.GetValues<DepartureReason>())
+        {
+            for(int i=1;i<=8;i++) yield return $"bye.{reason}.{i}";
+            for(int i=1;i<=6;i++) yield return $"bye.{reason}.short{i}";
+        }
+        foreach (var (letter,n) in new[]{("s",15),("p",15),("c",16),("x",8),("w",1)})
             for (int i=1;i<=n;i++) yield return $"talk.{letter}{i}";
         for (int i=1;i<=17;i++)
         {
@@ -68,9 +73,20 @@ internal static class TalkTests
         Check(seen.Contains("talk.s12") && seen.Contains("talk.s3") && !seen.Contains("talk.x7"),"late check-raise");
         seen.Clear();
         v.Plays[2]=Act(0,Move.Check,Street.Turn);
+        v.Phase=Street.Turn;
+        v.Plays[3]=Act(1,Move.Bet,Street.Turn);
+        v.Plays[4]=Act(0,Move.Call,Street.Turn);
+        Sample(v,false);
+        Check(!seen.Contains("talk.c16"),"no demand to see cards on an ordinary turn call");
+        v.Phase=Street.Result;
+        Sample(v,false);
+        Check(seen.Contains("talk.c16"),"call ending in a showdown");
+        seen.Clear();
+        v.Phase=Street.River;
+        v.Plays[3]=Act(1,Move.Bet);
         v.Plays[4]=Act(0,Move.AllIn) with{Price=200};
         Sample(v,false);
-        Check(seen.Contains("talk.c10") && !seen.Contains("talk.s12") && !seen.Contains("talk.p11"),"river all-in call");
+        Check(seen.Contains("talk.c10") && seen.Contains("talk.c16") && !seen.Contains("talk.s12") && !seen.Contains("talk.p11"),"river all-in call");
         v.Plays[4]=v.Plays[4] with{Temporary=true};
         seen.Clear();
         Sample(v,false);
@@ -106,7 +122,7 @@ internal static class TalkTests
     {
         ContextAndTiming();
         var keys=Keys().ToHashSet();
-        Check(keys.Count==92,"localized repertoire");
+        Check(keys.Count==177,"localized repertoire");
         var v=Deal();
         var t=new TableTalk(new Random(42));
         var seen=new Queue<string>();

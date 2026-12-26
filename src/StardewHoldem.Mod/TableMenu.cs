@@ -345,7 +345,8 @@ internal sealed partial class TableMenu : IClickableMenu
             animation = 0;
             hand=v.Hand; seq=v.Plays.Length; boardCount=v.Board.Length;
             target=Math.Min(v.Legal.Min,v.Legal.Max);
-            focus=-1; dragging=amountEdit=invalid=false;
+            if (!settings) focus=-1;
+            dragging=amountEdit=invalid=false;
             if (changed && selectedHand==0) page=0;
             if (inviting && v.Actor >= 0 && v.Players[v.Actor].Id == mod.LocalId)
             {
@@ -362,7 +363,7 @@ internal sealed partial class TableMenu : IClickableMenu
     {
         if (mod.Speaker(v) is not { } speech) return;
         int seat = v.Find(speech.Id);
-        if (seat>=0) speech.AtSeat(b,Anchor(seat,v.Players.Length,mine),left,top,zoom);
+        if (seat>=0) speech.AtSeat(b,Anchor(seat,v.Players.Length,mine),left,top,zoom,v.Farewell);
     }
 
     private void Board(SpriteBatch b,TableView v,int pot)
@@ -422,10 +423,21 @@ internal sealed partial class TableMenu : IClickableMenu
         {
             bool host = Context.IsMainPlayer;
             Text(b,"Stardew Hold'em",host?130:156,29,host?200:249,Gold,1.08f);
-            Text(b,Game1.getTimeOfDayString(Game1.timeOfDay),host?130:156,53,190,
+            string time = Game1.getTimeOfDayString(Game1.timeOfDay);
+            int clockX = host ? 130 : 156;
+            if (mod.FreezeTime)
+            {
+                clockX -= 11;
+                int x = clockX + (int)Math.Min(95,Game1.smallFont.MeasureString(time).X*.425f) + 9;
+                Fill(b,x,46,5,14,Gold);
+                Fill(b,x+9,46,5,14,Gold);
+            }
+            Text(b,time,clockX,53,190,
                 Game1.timeOfDay>=2400 ? new Color(255,144,109) : Paper,.85f);
             string phase=T(v.Phase.ToString());
-            if (v.Phase==Street.Result && Game1.timeOfDay<2500 && (v.Find(mod.LocalId)<0 || v.Queue>0))
+            if (v.Farewell)
+                phase=$"{(v.Find(mod.LocalId)<0 ? T("farewell") : phase)} {mod.SecondsLeft(v):0.0}s";
+            else if (v.Phase==Street.Result && Game1.timeOfDay<2500 && (v.Find(mod.LocalId)<0 || v.Queue>0))
                 phase+=" "+mod.Remaining(v)+"s";
             Text(b,$"#{v.Hand}    {phase}    {Format(v.Blind/2)} / {Format(v.Blind)}",host?378:474,40,host?255:358,Paper);
             if (!Overlay)
@@ -451,7 +463,7 @@ internal sealed partial class TableMenu : IClickableMenu
             Flights(b,v,mine);
             if(!Overlay)
             {
-                if (elapsed >= noticeUntil) Speech(b,v,mine);
+                if (v.Farewell || elapsed >= noticeUntil) Speech(b,v,mine);
                 if(mine<0 && v.Queue==0) Lobby(b,v);
                 else Controls(b,v,mine);
             }
@@ -459,7 +471,7 @@ internal sealed partial class TableMenu : IClickableMenu
             if(inviting) InvitePanel(b,v);
             else if(settings) Preferences(b);
             else if(history) History(b,v);
-            if (!inviting && elapsed < noticeUntil)
+            if (!inviting && !v.Farewell && elapsed < noticeUntil)
             {
                 Panel(b,272,79,576,51,Brick,Gold);
                 Text(b,notice,560,104,550,Paper);
@@ -474,11 +486,20 @@ internal sealed partial class TableMenu : IClickableMenu
 
     private void Preferences(SpriteBatch b)
     {
-        Panel(b,293,172,534,396,Pine,Gold);
-        Text(b,T("settings"),560,221,448,Gold,1.2f);
-        Button(b,T("sound")+"   "+T(mod.Sound?"on":"off"),335,266,450,65,()=>mod.ToggleOption(true),selected:mod.Sound);
-        Button(b,T("reduce")+"   "+T(mod.ReduceMotion?"on":"off"),335,348,450,65,()=>mod.ToggleOption(false),selected:mod.ReduceMotion);
-        Button(b,T("back"),415,464,290,63,Back);
+        bool single = TableClock.CanFreeze;
+        int panelTop = single ? 131 : 172;
+        Panel(b,293,panelTop,534,740-2*panelTop,Pine,Gold);
+        Text(b,T("settings"),560,panelTop+49,448,Gold,1.2f);
+        int y = panelTop+94;
+        void Toggle(TableOption option, string label, bool enabled)
+        {
+            Button(b,label+"   "+T(enabled?"on":"off"),335,y,450,65,()=>mod.ToggleOption(option),selected:enabled);
+            y += 82;
+        }
+        Toggle(TableOption.Sound,T("sound"),mod.Sound);
+        Toggle(TableOption.ReduceMotion,T("reduce"),mod.ReduceMotion);
+        if (single) Toggle(TableOption.FreezeTime,T("freezeTime"),mod.FreezeTime);
+        Button(b,T("back"),415,y+34,290,63,Back);
     }
 
     // Keep only formatted public events. Never archive a view or a folded hand.

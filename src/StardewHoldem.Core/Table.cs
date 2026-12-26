@@ -22,6 +22,7 @@ public sealed class TableView
     public int Hand { get; set; }
     public int Version { get; set; }
     public TableRemark? Remark { get; set; }
+    public bool Farewell { get; set; }
     public int BuyIn { get; set; }
     public int NextBuy { get; set; }
     public bool Locked { get; set; }
@@ -60,6 +61,7 @@ public interface ITableGuests
     Arrival TrySeat(string name);
     void Return(string name, bool walk = false);
     void Declined(string name, bool full);
+    bool HasScheduleChange(string name) => false;
 }
 
 public sealed partial class PokerTable
@@ -208,11 +210,9 @@ public sealed partial class PokerTable
     }
 
     // Only here may the roster, chip denomination or dealer change.
-    private void Boundary(IReadOnlyCollection<string> villagers)
+    private void Boundary(HashSet<string> ids, RosterPlan plan)
     {
-        var ids = villagers.Select(name => "n:" + name).ToHashSet();
         var before = seats.Select(s => s.Id).ToArray();
-        bool hadHumans = Locked;
         string? previousBig = hand?.Seats[hand.Big].Id;
         if (hand != null)
         {
@@ -225,34 +225,24 @@ public sealed partial class PokerTable
         foreach (var s in seats.Where(s => s.Bot && s.Stack == 0)) busted.Add(s.Id);
         foreach (var s in seats.Where(s => !s.Bot && (s.Stack == 0 || leaving.Contains(s.Id))))
             Redeem(s.Id, s.Stack);
-        seats.RemoveAll(s => s.Stack == 0 || leaving.Contains(s.Id) || (s.Bot && !ids.Contains(s.Id)));
+        seats.RemoveAll(s => s.Bot ? plan.Departures.ContainsKey(s.Id) : s.Stack == 0 || leaving.Contains(s.Id));
         leaving.Clear();
         foreach (var key in disconnected.Keys.ToArray())
             if (seats.All(s => s.Id != key)) disconnected.Remove(key);
 
-        if (!Locked && HasWaiters && BuyIn != NextBuy)
+        if (plan.Scaled != null)
         {
-            var scaled = Chips.Rebase(seats.Select(s => s.Stack).ToArray(), BuyIn, NextBuy);
-            for (int i = 0; i < seats.Count; i++) seats[i].Stack = scaled[i];
-            seats.RemoveAll(s => s.Stack == 0);
+            foreach (var s in seats) s.Stack = plan.Scaled[s.Id];
             BuyIn = NextBuy;
         }
-        while (pending.Count > 0)
+        while (pending.Count > 0 && seats.Count < 6)
         {
-            if (seats.Count == 6)
-            {
-                int i = seats.FindLastIndex(s => s.Bot);
-                if (i < 0) break;
-                seats.RemoveAt(i);
-            }
             Seat newcomer = pending[0];
             pending.RemoveAt(0);
             newcomer.Stack = BuyIn;
             seats.Add(newcomer);
         }
-        // An observer closing the menu isn't the last seated human leaving.
-        bool lastLeft = hadHumans && !Locked;
-        if (lastLeft) seats.RemoveAll(s => visitors.Contains(s.Id));
+        bool lastLeft = plan.LastLeft;
         foreach (var id in visitors.Where(id => !IsPresent(id)).ToArray())
         {
             ids.Remove(id); // the saloon snapshot was taken before the return trip
@@ -309,8 +299,11 @@ public sealed partial class PokerTable
             disconnected[id] -= seconds;
             if (disconnected[id] <= 0) Leave(id);
         }
-        until -= seconds;
-        if (talk.Tick(seconds)) version++;
+        if (!InFarewell)
+        {
+            until -= seconds;
+            if (talk.Tick(seconds)) version++;
+        }
         if (!allowNew && invitations.Count > 0)
         {
             foreach (string name in invitations) Guests!.Declined(name, false);
@@ -318,8 +311,7 @@ public sealed partial class PokerTable
         }
         if (hand == null || hand.Phase == Street.Result)
         {
-            if (until <= 0 && allowNew) Boundary(villagers);
-            else if (until <= 0 && (seats.Count > 0 || HasWaiters)) Close();
+            if (until <= 0 || InFarewell) BetweenHands(seconds,villagers,allowNew);
             return;
         }
         Seat player = hand.Seats[hand.Actor];
@@ -352,7 +344,8 @@ public sealed partial class PokerTable
         bool done = h?.Phase == Street.Result;
         return new TableView
         {
-            Hand = number, Version = version, Remark = talk.Current, BuyIn = BuyIn, NextBuy = NextBuy, Locked = Locked,
+            Hand = number, Version = version, Remark = talk.Current, Farewell = InFarewell,
+            BuyIn = BuyIn, NextBuy = NextBuy, Locked = Locked,
             CanConfigure = CanConfigure, OfferId = Offer(viewer),
             Queue = pending.FindIndex(p => p.Id == viewer) + 1,
             Button = h?.Button ?? -1, Actor = h?.Actor ?? -1, Phase = h?.Phase ?? Street.Waiting,

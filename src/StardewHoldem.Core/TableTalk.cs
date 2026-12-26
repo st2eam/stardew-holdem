@@ -15,6 +15,36 @@ internal sealed class TableTalk
 
     public TableTalk(Random random) => this.random = random;
 
+    private readonly Dictionary<string,string> lastFarewell = new();
+    private string? lastGoodbyeKey;
+
+    internal void Farewell(Seat seat, DepartureReason reason, double duration, bool brief, HashSet<string> used)
+    {
+        // Long lines follow Voice order. Six short variants keep even a full
+        // table's closing round distinct, with no client-side random choices.
+        int count = brief ? 6 : 8;
+        string prefix = $"bye.{reason}." + (brief ? "short" : "");
+        string preferred = prefix + ((int)Personality(seat.Name) % count + 1);
+        string? previous = lastFarewell.GetValueOrDefault(seat.Id);
+        string key = preferred;
+        if (key == previous || key == lastGoodbyeKey || used.Contains(key))
+        {
+            var options = Enumerable.Range(1,count).Select(i => prefix+i).Where(k => !used.Contains(k)).ToList();
+            if (options.Count>1 && lastGoodbyeKey != null) options.Remove(lastGoodbyeKey);
+            if (options.Count>1 && previous != null) options.Remove(previous);
+            key = options[random.Next(options.Count)];
+        }
+        lastFarewell[seat.Id] = key;
+        lastGoodbyeKey = key;
+        used.Add(key);
+        Current = new(++serial,seat.Id,key,duration);
+    }
+
+    internal void LimitLine(double seconds)
+    {
+        if (Current is { } line && line.Seconds > seconds) Current = line with { Seconds = seconds };
+    }
+
     public void Clear()
     {
         Current = null;
@@ -146,7 +176,11 @@ internal sealed class TableTalk
             if (a.Street >= Street.Flop || prior.Count(x=>x.Aggressive)>1) Add("c7",4);
             if (a.Street >= Street.Turn) Add("s9 c4 c8 c12 c13",2);
             if (a.Street == Street.River) Add("c14",5);
-            if (a.Street == Street.River || result) Add("c10",10);
+            if (a.Street == Street.River || result)
+            {
+                Add("c10",10);
+                Add("c16",5);
+            }
         }
         else if (a.Aggressive)
         {

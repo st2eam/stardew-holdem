@@ -44,14 +44,22 @@ internal sealed class SpeechBubble
         width = Math.Clamp((int)Math.Ceiling(length*scale)+20,76,limit);
     }
 
-    internal void AtSeat(SpriteBatch batch, Point seat, int left, int top, float zoom)
+    internal void AtSeat(SpriteBatch batch, Point seat, int left, int top, float zoom, bool farewell = false)
     {
         bool side = seat.X==560, upper = seat.Y<210;
         Measure(side ? 348 : 272);
         int x = side ? seat.X+134+width/2 : Math.Clamp(seat.X,width/2+17,1103-width/2);
+        // Short goodbyes fit above the outer seats, clear of the adjacent
+        // portraits which start at x=146. Longer lines keep the normal position.
+        if (farewell && !side && !upper && width<=120)
+        {
+            upper = true;
+            x = seat.X<560 ? 140-width/2 : 980+width/2;
+        }
         // Seat panels extend 54 units from their anchor. Allow six for the tail and three clear.
         int y = side ? (upper ? 108 : seat.Y) : seat.Y+(upper ? -1 : 1)*(54+9+HalfHeight);
-        Draw(batch,left+x*zoom,top+y*zoom,zoom,side,upper);
+        int tip = side ? 0 : Math.Clamp(seat.X-x,10-width/2,width/2-10);
+        Draw(batch,left+x*zoom,top+y*zoom,zoom,side,upper,tip);
     }
 
     internal void InRoom(SpriteBatch batch)

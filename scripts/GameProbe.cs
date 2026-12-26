@@ -213,7 +213,7 @@ public sealed class CheckMod : Mod
                 Capture(menu,"showdown.png");
                 Click(750,39);
                 Capture(menu,"payouts.png");
-                next.Invoke(table,new object[]{8d,names,true,false});
+                next.Invoke(table,new object[]{8.5d,names,true,false});
                 var later=read.Invoke(table,new[]{id})!;
                 type.GetMethod("Accept",hidden)!.Invoke(mod,new[]{later});
                 Capture(menu,"deal.png");
@@ -226,6 +226,48 @@ public sealed class CheckMod : Mod
                 Click(925,42);
                 Capture(menu,"settings.png");
                 if (!(bool)Field("settings")) throw new Exception("Settings");
+                bool Frozen() => (bool)type.GetProperty("FreezeTime",hidden)!.GetValue(mod)!;
+                if (Frozen()) throw new Exception("Game time should run by default");
+                Click(560,420);
+                if (!Frozen()) throw new Exception("Freeze time click");
+                Capture(menu,"frozen-settings.png");
+                for (int i=0;i<3;i++) menu.receiveKeyPress(Microsoft.Xna.Framework.Input.Keys.Tab);
+                menu.receiveKeyPress(Microsoft.Xna.Framework.Input.Keys.Enter);
+                if (Frozen()) throw new Exception("Resume time with keyboard");
+                menu.receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons.A);
+                if (!Frozen()) throw new Exception("Freeze time with controller");
+                menu.receiveGamePadButton(Microsoft.Xna.Framework.Input.Buttons.B);
+                Capture(menu,"frozen.png");
+                if ((bool)Field("settings") || !Frozen()) throw new Exception("Frozen after settings close");
+                Log("PASS freeze time by mouse, keyboard and controller");
+                // End the hand, then close the table while all five NPCs are seated.
+                for (int j=0;j<6;j++)
+                {
+                    var hand=read.Invoke(table,new[]{id})!;
+                    var actor=(int)With(hand,"Actor");
+                    if (actor<0) break;
+                    var whoId=With(((Array)With(hand,"Players")).GetValue(actor)!,"Id");
+                    action.Invoke(table,new[]{whoId,With(hand,"Hand"),((Array)With(hand,"Plays")).Length,Enum.Parse(move,"Fold"),0L});
+                }
+                next.Invoke(table,new object[]{6d,names,false,false});
+                var speakers=new HashSet<string>();
+                for (int j=0;j<5;j++)
+                {
+                    var bye=read.Invoke(table,new[]{id})!;
+                    var line=With(bye,"Remark");
+                    if (!(bool)With(bye,"Farewell") || !speakers.Add((string)With(line,"Speaker")) ||
+                        With(bye,"Phase").ToString()!="Result" ||
+                        Math.Abs((double)With(line,"Seconds")-.5)>1e-6) throw new Exception("Farewell sequence");
+                    type.GetMethod("Accept",hidden)!.Invoke(mod,new[]{bye});
+                    if(j==0) Capture(menu,"farewell.png");
+                    if(j==1) Game1.uiViewport=new xTile.Dimensions.Rectangle(0,0,960,540);
+                    if(j>0) Capture(menu,$"compact-farewell-{j}.png");
+                    next.Invoke(table,new object[]{.5d,names,false,false});
+                }
+                Game1.uiViewport=originalViewport;
+                if (((Array)With(read.Invoke(table,new[]{id})!,"Players")).Length!=0)
+                    throw new Exception("Closing left occupied seats");
+                Log("PASS 5 sequential farewell bubbles and closing");
                 Log("PASS amount input, slider, deal, review and settings");
                 Log("Showdown after "+k+" actions");
                 break;

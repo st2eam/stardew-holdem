@@ -1,6 +1,7 @@
 using System.Reflection.Emit;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
+using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Menus;
 
@@ -30,11 +31,13 @@ internal static class TableClock
         }
     }
 
-    // Game1 skips UpdateGameClock for local menus. Online play, split screen
-    // and remote viewing already call it from the normal game update.
-    internal static void Tick(GameTime time)
+    internal static bool CanFreeze => !Game1.IsMultiplayer && !Context.IsSplitScreen;
+
+    // Keep shouldTimePass true for NPC movement. Only skip the extra clock
+    // update for local menus, preserving the fraction of the current interval.
+    internal static void Tick(GameTime time, bool freezeTime)
     {
-        if (!Game1.IsMultiplayer && Game1.activeClickableMenu is TableMenu &&
+        if (!freezeTime && CanFreeze && Game1.activeClickableMenu is TableMenu &&
             Game1.player.viewingLocation.Value == null && !Game1.HostPaused &&
             !Game1.showingEndOfNightStuff && Game1.shouldTimePass())
             Game1.UpdateGameClock(time);
