@@ -1,12 +1,12 @@
 {
   "Name": "Stardew Hold'em",
   "Author": "st2eam",
-  "Version": "1.1.0",
+  "Version": "1.1.1",
   "Description": "One more hand before 2 AM. Play Texas Hold'em with villagers and friends at the Stardrop Saloon.",
   "UniqueID": "st2eam.StardewHoldem",
   "EntryDll": "StardewHoldem.dll",
   "MinimumApiVersion": "4.5.2",
-  "UpdateKeys": [],
+  "UpdateKeys": [ "Nexus:57768", "GitHub:st2eam/stardew-holdem" ],
   "Dependencies": [
     { "UniqueID": "spacechase0.GenericModConfigMenu", "IsRequired": false }
   ]

@@ -2,7 +2,7 @@
 
 # Stardew Hold'em
 
-**English** · [简体中文](README.zh-CN.md) · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [Download v1.1.0](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.0/StardewHoldem-1.1.0.zip) · [Release notes](https://github.com/st2eam/stardew-holdem/releases/tag/v1.1.0)
+**English** · [简体中文](README.zh-CN.md) · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [Download v1.1.1](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.1/StardewHoldem-1.1.1.zip) · [Release notes](https://github.com/st2eam/stardew-holdem/releases/tag/v1.1.1)
 
 Play no-limit Texas Hold'em with villagers and friends at the Stardrop Saloon. The poker table replaces the pool table. It seats **2 to 6 players**, including villagers.
 
@@ -13,6 +13,10 @@ Two villagers can start a game while you are away. Watch a hand for free or join
 | The Stardrop Saloon | An all-in bet on the river |
 | --- | --- |
 | ![Villagers at the poker table beside the arcade machines](docs/images/saloon.png) | ![Six seats, five community cards and a decision to call or fold](docs/images/river.png) |
+
+## What's new in 1.1.1
+
+SMAPI can now check Nexus Mods and GitHub for updates to Stardew Hold'em. This fixes the `No update keys` warning. If you're on 1.0.0 or 1.1.0, install this update manually to get future notifications.
 
 ## What's new in 1.1.0
 
@@ -25,12 +29,12 @@ Two villagers can start a game while you are away. Watch a hand for free or join
 Use **Stardew Valley 1.6.15** on PC and [SMAPI](https://www.nexusmods.com/stardewvalley/mods/2400) **4.5.2 or later**. For online play, the host and each player must install the same version of Stardew Hold'em.
 
 1. Close the game.
-2. Download [`StardewHoldem-1.1.0.zip`](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.0/StardewHoldem-1.1.0.zip) from the release assets.
+2. Download [`StardewHoldem-1.1.1.zip`](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.1/StardewHoldem-1.1.1.zip) from the release assets.
 3. Extract the `StardewHoldem` folder into the game's `Mods` folder.
 4. Check that `Mods/StardewHoldem/manifest.json` exists.
 5. Start the game with SMAPI.
 
-**Upgrading from 1.0.0?** Extract the new files over the existing mod folder and keep your `config.json`. Everyone playing online should update together.
+**Upgrading?** Extract the new files over the existing mod folder and keep your `config.json`. Everyone playing online should update together.
 
 You can use Generic Mod Config Menu to change the table settings. Stardew Hold'em also works with Stardew Valley Expanded 1.15.11. Both are optional.
 

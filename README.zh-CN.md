@@ -2,7 +2,7 @@
 
 # Stardew Hold'em · 星露谷德州扑克
 
-[English](README.md) · **简体中文** · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [下载 v1.1.0 安装包](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.0/StardewHoldem-1.1.0.zip) · [发布说明](https://github.com/st2eam/stardew-holdem/releases/tag/v1.1.0)
+[English](README.md) · **简体中文** · [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/57768) · [下载 v1.1.1 安装包](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.1/StardewHoldem-1.1.1.zip) · [发布说明](https://github.com/st2eam/stardew-holdem/releases/tag/v1.1.1)
 
 星之果实餐吧的台球桌换成了德州扑克牌桌。你可以和村民、好友一起玩无限注德州扑克。每桌可坐 **2～6 人**，每位村民占一个座位。
 
@@ -13,6 +13,10 @@
 | 酒馆里的牌桌 | 河牌圈面对全押 |
 | --- | --- |
 | ![村民围在街机旁的牌桌前](docs/images/saloon.png) | ![六人牌局发完五张公共牌，玩家可以跟注或弃牌](docs/images/river.png) |
+
+## 1.1.1 更新说明
+
+SMAPI 现在可以通过 Nexus Mods 和 GitHub 检查模组更新，修复了 `No update keys` 提示。使用 1.0.0 或 1.1.0 的玩家请先手动升级一次，之后即可收到更新提醒。
 
 ## 1.1.0 新功能
 
@@ -25,12 +29,12 @@
 适用于 PC 版《星露谷物语》**1.6.15**，需要 [SMAPI](https://www.nexusmods.com/stardewvalley/mods/2400) **4.5.2 或更高版本**。在线联机时，房主和每位玩家都要安装相同版本的 Stardew Hold'em。
 
 1. 关闭游戏。
-2. 下载发布页附件 [`StardewHoldem-1.1.0.zip`](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.0/StardewHoldem-1.1.0.zip)。
+2. 下载发布页附件 [`StardewHoldem-1.1.1.zip`](https://github.com/st2eam/stardew-holdem/releases/download/v1.1.1/StardewHoldem-1.1.1.zip)。
 3. 将压缩包里的 `StardewHoldem` 文件夹解压到游戏的 `Mods` 目录。
 4. 确认 `Mods/StardewHoldem/manifest.json` 存在。
 5. 通过 SMAPI 启动游戏。
 
-**从 1.0.0 升级**时，将新文件解压到原模组目录并保留 `config.json`。联机玩家请一起更新。
+**升级时**，将新文件解压到原模组目录并保留 `config.json`。联机玩家请一起更新。
 
 Generic Mod Config Menu 和 Stardew Valley Expanded 均为可选模组。前者提供设置菜单，后者已在 1.15.11 版环境中测试。
 
